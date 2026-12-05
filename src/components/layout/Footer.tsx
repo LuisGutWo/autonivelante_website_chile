@@ -22,7 +22,7 @@ export default function Footer(): React.ReactElement | null {
               />
             </figure>
             <div style={{ marginTop: "1rem", fontSize: "0.95rem" }}>
-              &copy; {currentYear} LAG media - Todos los derechos reservados.
+              &copy; {currentYear} Guwo Studio - Todos los derechos reservados.
             </div>
           </div>
         </div>

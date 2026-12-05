@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     "piso Vinílico en Chile",
     "Vinílico",
   ],
-  authors: [{ name: "LAG media" }],
+  authors: [{ name: "Guwo Studio" }],
   alternates: {
     canonical: "/",
   },
