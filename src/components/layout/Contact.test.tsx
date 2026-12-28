@@ -117,7 +117,9 @@ describe("Contact Component", () => {
 
     await waitFor(() => {
       expect(emailjs.sendForm).toHaveBeenCalledTimes(1);
-      expect(toast.success).toHaveBeenCalledWith("Enviado con exito.");
+      expect(toast.success).toHaveBeenCalledWith(
+        "Mensaje enviado. Te responderemos pronto.",
+      );
     });
   });
 
@@ -143,7 +145,19 @@ describe("Contact Component", () => {
     fireEvent.submit(screen.getByRole("form", { name: "Formulario de contacto" }));
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith("Algo salio mal.");
+      expect(toast.error).toHaveBeenCalledWith(
+        "No se pudo enviar el mensaje.",
+      );
     });
+
+    const enlace = await screen.findByRole("link", {
+      name: "Envíalo por WhatsApp",
+    });
+    const href = decodeURIComponent(enlace.getAttribute("href") ?? "");
+    expect(href).toContain("https://wa.me/56971447333");
+    expect(href).toContain("Juan Perez");
+    expect(href).toContain("Consulta");
+    // Lo escrito sigue en el formulario para poder reintentar.
+    expect(screen.getByLabelText("Motivo de contacto")).toHaveValue("Consulta");
   });
 });
