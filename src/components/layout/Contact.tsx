@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 import { formatPrice } from "../../config/formatPrice";
 import { logger, LogCategory } from "../../lib/logger";
 import { trackContactClick } from "../../lib/analytics";
+import AvisoPrivacidad from "../common/AvisoPrivacidad/AvisoPrivacidad";
 import {
   arrowRightSvg,
   clockSvg,
@@ -295,6 +296,8 @@ export default function Contact({
                                   aria-readonly="true"
                                 />
                               </Form.Group>
+
+                              <AvisoPrivacidad uso="Usaremos estos datos solo para responderte y cotizar." />
 
                               <Button
                                 className="theme-btn theme-btn-one"
