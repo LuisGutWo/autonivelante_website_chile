@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Image } from "react-bootstrap";
 
 export default function Footer(): React.ReactElement | null {
@@ -24,6 +25,18 @@ export default function Footer(): React.ReactElement | null {
             <div style={{ marginTop: "1rem", fontSize: "0.95rem" }}>
               &copy; {currentYear} Guwo Studio - Todos los derechos reservados.
             </div>
+            <Link
+              href="/privacidad"
+              style={{
+                display: "inline-block",
+                padding: "0.625rem 0",
+                color: "var(--color-gray-200)",
+                fontSize: "0.95rem",
+                textDecoration: "underline",
+              }}
+            >
+              Política de privacidad
+            </Link>
           </div>
         </div>
       </div>

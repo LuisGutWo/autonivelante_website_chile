@@ -7,6 +7,7 @@ import emailjs from "@emailjs/browser";
 import { clearCart } from '../../../redux/slices/cartSlice';
 import { formatPrice } from '../../config/formatPrice';
 import { PaymentForm } from "./PaymentForm";
+import AvisoPrivacidad from "../common/AvisoPrivacidad/AvisoPrivacidad";
 import { trackPurchase } from "../../lib/analytics";
 import type {
   AddressInfo,
@@ -548,6 +549,8 @@ const CheckoutForm = ({ onSubmit, isProcessing, setIsProcessing }: CheckoutFormP
                   onChange={handleChange}
                 />
               </Form.Group>
+
+              <AvisoPrivacidad uso="Antes de escribir tus datos, revisa cómo los tratamos." />
 
               {/* Botones */}
               <div className="d-flex gap-2">

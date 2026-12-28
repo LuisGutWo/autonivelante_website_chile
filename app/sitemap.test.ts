@@ -38,6 +38,7 @@ describe("Sitemap Generation", () => {
         expect(urls).toContain("https://autonivelante.cl/products");
         expect(urls).toContain("https://autonivelante.cl/contact-page");
         expect(urls).toContain("https://autonivelante.cl/projects");
+        expect(urls).toContain("https://autonivelante.cl/privacidad");
     });
 
     it("includes main products in sitemap", async () => {
