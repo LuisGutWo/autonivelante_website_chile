@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, Col, Container, Image, Row, Form } from "react-bootstrap";
 import { useAppSelector } from "../../hooks/useRedux";
+import { buildWhatsAppUrl } from "../elements/WhatsAppButton";
 import emailjs from "@emailjs/browser";
 import toast from "react-hot-toast";
 import { formatPrice } from "../../config/formatPrice";
@@ -28,11 +29,31 @@ interface ContactProps {
   titulo?: "h1" | "h2";
 }
 
+const armarRespaldo = (formulario: HTMLFormElement): string => {
+  const datos = new FormData(formulario);
+  const campo = (nombre: string) => String(datos.get(nombre) ?? "").trim();
+
+  return buildWhatsAppUrl(
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
+    [
+      `Hola, soy ${campo("user_name")}.`,
+      campo("user_message"),
+      `Productos: ${campo("message")}`,
+      `Teléfono: ${campo("user_phone")}`,
+      `Correo: ${campo("user_email")}`,
+    ].join("\n"),
+  );
+};
+
 export default function Contact({
   titulo: Titulo = "h2",
 }: ContactProps = {}): React.ReactElement {
   const form = useRef<HTMLFormElement | null>(null);
   const cart = useAppSelector((state) => state.cart);
+  const [enviando, setEnviando] = useState(false);
+  // Enlace a WhatsApp con lo ya escrito. Solo existe si el envío falló: así
+  // la persona no pierde su mensaje ni el cliente la cotización.
+  const [respaldo, setRespaldo] = useState<string | null>(null);
 
   const selectedProductsMessage = useMemo(() => {
     if (!cart.length) {
@@ -55,13 +76,19 @@ export default function Contact({
       return;
     }
 
+    if (enviando) return;
+
+    const formulario = form.current;
+    setEnviando(true);
+    setRespaldo(null);
+
     emailjs
       .sendForm(
         process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID ?? "",
         process.env.NEXT_PUBLIC_EMAILJS_ORDER_TEMPLATE_ID ||
-          process.env.NEXT_EMAILJS_ORDER_TEMPLATE_ID ||
+          process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID ||
           "",
-        form.current,
+        formulario,
         {
           publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY,
         },
@@ -69,23 +96,32 @@ export default function Contact({
       .then(
         () => {
           trackContactClick("contact_form", "contact_page");
-          toast.success("Enviado con exito.");
+          toast.success("Mensaje enviado. Te responderemos pronto.");
+          formulario.reset();
           logger.info(
             "Email sent successfully",
             undefined,
             LogCategory.API
           );
         },
-        (error: { text?: string }) => {
-          toast.error("Algo salio mal.");
+        // EmailJS rechaza con un texto suelto cuando falta una clave, y con
+        // un objeto { text } cuando el que contesta mal es su servidor.
+        (error: { text?: string } | string) => {
+          const motivo =
+            (typeof error === "string" ? error : error?.text) ||
+            "Unknown error";
+
+          setRespaldo(armarRespaldo(formulario));
+          toast.error("No se pudo enviar el mensaje.");
           logger.error(
             "Failed to send email",
-            new Error(error.text || "Unknown error"),
-            { errorText: error.text },
+            new Error(motivo),
+            { errorText: motivo },
             LogCategory.API
           );
         },
-      );
+      )
+      .finally(() => setEnviando(false));
   };
 
   return (
@@ -267,10 +303,32 @@ export default function Contact({
                                 type="submit"
                                 name="submit-form"
                                 aria-label="Enviar formulario de contacto"
+                                disabled={enviando}
                               >
-                                Enviar mensaje
+                                {enviando ? "Enviando…" : "Enviar mensaje"}
                                 {arrowRightSvg}
                               </Button>
+
+                              <div role="alert">
+                                {respaldo && (
+                                  <p className="mt-3 mb-0 text-dark">
+                                    No pudimos enviar tu mensaje, pero no lo
+                                    perdiste.{" "}
+                                    <a
+                                      href={respaldo}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      style={{
+                                        color: "var(--color-primary)",
+                                        textDecoration: "underline",
+                                      }}
+                                    >
+                                      Envíalo por WhatsApp
+                                    </a>
+                                    .
+                                  </p>
+                                )}
+                              </div>
                             </Form>
                           </div>
                         </div>

@@ -176,9 +176,9 @@ const nextConfig = {
     NEXT_PUBLIC_CONTACT_EMAIL:
       process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contacto@autonivelante.cl",
     NEXT_PUBLIC_CONTACT_PHONE:
-      process.env.NEXT_PUBLIC_CONTACT_PHONE || "+56912345678",
+      process.env.NEXT_PUBLIC_CONTACT_PHONE || "+56975280836",
     NEXT_PUBLIC_WHATSAPP_NUMBER:
-      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "56912345678",
+      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "56971447333",
 
     // ===============================================
     // ANALYTICS & TRACKING (Opcional)
